@@ -2476,7 +2476,7 @@ main .section:not(.hero) {
     right: -54px;
     width: 72px;
     height: calc(var(--loss-rise) + 38px);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 114' fill='none'%3E%3Cpath d='M2 21V67A30 30 0 0 0 32 97H58' stroke='%23ff9900' stroke-width='2' stroke-linecap='butt'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 114' fill='none'%3E%3Cpath d='M19 4V61A36 36 0 0 0 55 97H72' stroke='%23ff9900' stroke-width='2' stroke-linecap='butt'/%3E%3C/svg%3E");
   }
 
   .loss-steps li:not(:last-child)::after {
