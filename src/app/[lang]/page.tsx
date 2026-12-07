@@ -1,6 +1,12 @@
 import Image from "next/image";
 import {
+  faBarsProgress,
   faCalendarDays,
+  faCamera,
+  faDesktop,
+  faListCheck,
+  faMobileScreen,
+  faMobileScreenButton,
   faChartColumn,
   faEnvelope,
   faFileLines,
@@ -16,6 +22,7 @@ import { DiscussTimeline } from "@/components/DiscussTimeline";
 import { HeroOrbit } from "@/components/HeroOrbit";
 import { IntroSplash, introGateScript } from "@/components/IntroSplash";
 import { Modules } from "@/components/Modules";
+import { AppPhones, DeviceShowcase } from "@/components/devices/DeviceSections";
 import { Workspaces } from "@/components/Workspaces";
 import { Accordion } from "@/components/ui/Accordion";
 import { Button } from "@/components/ui/Button";
@@ -26,11 +33,13 @@ import { getDictionary } from "@/content";
 import { anchorHref, isLocale } from "@/i18n/config";
 
 const lossIcons = [faCalendarDays, faChartColumn, faShieldHalved];
+const appIcons = { camera: faCamera, stage: faBarsProgress, tasks: faListCheck };
+const installIcons = { iphone: faMobileScreenButton, android: faMobileScreen, desktop: faDesktop };
 
 export default async function HomePage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const { copy, story, demoCase, implementation } = getDictionary(lang);
+  const { copy, story, demoCase, devices, implementation } = getDictionary(lang);
   const anchor = (id: string) => anchorHref(lang, id);
 
   return (
@@ -174,6 +183,66 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             enlargeLabel={copy.modules.enlarge}
             closeLabel={copy.modules.close}
           />
+        </Container>
+      </Section>
+
+      <Section id="devices" labelledBy="devices-title">
+        <Container>
+          <div className="section-intro">
+            <h2 id="devices-title">{devices.showcase.title}</h2>
+            <p className="lead">{devices.showcase.lead}</p>
+          </div>
+          <DeviceShowcase copy={devices} />
+        </Container>
+      </Section>
+
+      <Section id="app" labelledBy="app-title">
+        <Container>
+          <div className="app-grid">
+            <div className="app-copy">
+              <h2 id="app-title">{devices.app.title}</h2>
+              <p className="lead">{devices.app.lead}</p>
+              <ul className="app-features">
+                {devices.app.features.map((feature) => (
+                  <li key={feature.title}>
+                    <span className="app-feature-icon" aria-hidden="true">
+                      <FontAwesomeIcon icon={appIcons[feature.icon as keyof typeof appIcons]} />
+                    </span>
+                    <div>
+                      <h3>{feature.title}</h3>
+                      <p>{feature.body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <AppPhones copy={devices} />
+          </div>
+          <div className="app-install">
+            <h3>{devices.app.installTitle}</h3>
+            <ol className="app-install-list">
+              {devices.app.install.map((item) => (
+                <li key={item.platform}>
+                  <span className="app-install-icon" aria-hidden="true">
+                    <FontAwesomeIcon icon={installIcons[item.icon as keyof typeof installIcons]} />
+                  </span>
+                  <span>
+                    <strong>{item.platform}</strong>
+                    <span className="app-install-browser"> · {item.browser}</span>
+                    <span className="app-install-steps">{item.steps}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <div className="hero-actions">
+              <Button href="https://www.spiora.ai" target="_blank" rel="noopener noreferrer">
+                {devices.app.primary}
+              </Button>
+              <Button variant="outline" href={anchor("demo")}>
+                {devices.app.secondary}
+              </Button>
+            </div>
+          </div>
         </Container>
       </Section>
 
