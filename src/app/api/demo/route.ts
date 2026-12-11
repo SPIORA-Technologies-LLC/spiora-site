@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getDictionary } from "@/content";
 import { defaultLocale, isLocale } from "@/i18n/config";
 import { validateDemo, hasErrors, type DemoInput } from "@/lib/demo";
-import { demoChannel } from "@/lib/site";
+import { demoChannel, emailChannel } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -73,6 +73,64 @@ function asText(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
+type Lead = DemoInput & { locale: string };
+
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+}
+
+async function sendWebhook(channel: { url: string; secret: string }, lead: Lead, key: string): Promise<boolean> {
+  const response = await fetch(channel.url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${channel.secret}`,
+      "Idempotency-Key": key,
+    },
+    body: JSON.stringify({ ...lead, source: "spiora-marketing-site" }),
+    signal: AbortSignal.timeout(8000),
+    cache: "no-store",
+  });
+  return response.ok;
+}
+
+async function sendEmail(
+  channel: { apiKey: string; to: string[]; from: string },
+  lead: Lead,
+  key: string,
+): Promise<boolean> {
+  const rows: [string, string][] = [
+    ["Имя / Name", lead.name],
+    ["Компания / Company", lead.company],
+    ["Почта / Email", lead.email],
+    ["Язык сайта / Site language", lead.locale],
+  ];
+  const text = `${rows.map(([label, value]) => `${label}: ${value}`).join("\n")}\n\nОтветить клиенту: просто ответьте на это письмо.`;
+  const html = `<p>Новая заявка на демо с сайта SPIORA.</p><table cellpadding="6">${rows
+    .map(([label, value]) => `<tr><td style="color:#666">${escapeHtml(label)}</td><td><b>${escapeHtml(value)}</b></td></tr>`)
+    .join("")}</table><p style="color:#666">Чтобы ответить клиенту, просто ответьте на это письмо.</p>`;
+
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${channel.apiKey}`,
+      "Idempotency-Key": key,
+    },
+    body: JSON.stringify({
+      from: channel.from,
+      to: channel.to,
+      reply_to: lead.email,
+      subject: `Заявка на демо: ${lead.company} — ${lead.name}`,
+      text,
+      html,
+    }),
+    signal: AbortSignal.timeout(8000),
+    cache: "no-store",
+  });
+  return response.ok;
+}
+
 export async function POST(request: Request) {
   let copy = getDictionary(defaultLocale).copy;
   const raw = await request.text();
@@ -122,32 +180,24 @@ export async function POST(request: Request) {
     return json({ ok: false, error: "in_progress", message: copy.demo.inProgress }, 409);
   }
 
-  const channel = demoChannel();
-  if (!channel) {
+  const webhook = demoChannel();
+  const email = emailChannel();
+  if (!webhook && !email) {
     return json({ ok: false, error: "unavailable", message: copy.demo.unavailable }, 503);
   }
 
+  const lead: Lead = { ...value, locale };
+
   pendingKeys.add(key);
   try {
-    const response = await fetch(channel.url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${channel.secret}`,
-        "Idempotency-Key": key,
-      },
-      body: JSON.stringify({
-        name: value.name,
-        company: value.company,
-        email: value.email,
-        locale,
-        source: "spiora-marketing-site",
-      }),
-      signal: AbortSignal.timeout(8000),
-      cache: "no-store",
-    });
+    // Every configured channel gets the lead; it counts as delivered if at least one accepted it.
+    const results = await Promise.allSettled([
+      webhook ? sendWebhook(webhook, lead, key) : Promise.resolve(false),
+      email ? sendEmail(email, lead, key) : Promise.resolve(false),
+    ]);
+    const delivered = results.some((result) => result.status === "fulfilled" && result.value);
 
-    if (!response.ok) {
+    if (!delivered) {
       return json({ ok: false, error: "delivery", message: copy.demo.failed }, 502);
     }
 

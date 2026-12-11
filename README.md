@@ -25,6 +25,9 @@ Copy `.env.example` to `.env.local`. Leave a value empty until it is approved.
 | `NEXT_PUBLIC_SALES_EMAIL` | Approved sales address. The footer shows it only when set. |
 | `DEMO_WEBHOOK_URL` | HTTPS endpoint that receives demo requests. |
 | `DEMO_WEBHOOK_SECRET` | Bearer token sent with each request. Server-only. |
+| `RESEND_API_KEY` | Turns on demo requests by email through Resend. Server-only. |
+| `DEMO_EMAIL_TO` | Where demo requests are emailed, comma-separated. Defaults to `info@spiora.ai`. |
+| `DEMO_EMAIL_FROM` | Sender on a domain verified in Resend, e.g. `SPIORA <site@spiora.ai>`. |
 
 `POST /api/demo` returns “temporarily unavailable” until both webhook values are set. The secret is never sent to the browser. Request bodies are not written to application logs or browser storage.
 

@@ -27,3 +27,23 @@ export function demoChannel(): { url: string; secret: string } | null {
 
   return { url, secret };
 }
+
+/**
+ * Demo requests by email through Resend (https://resend.com).
+ * RESEND_API_KEY is required; the recipient defaults to info@spiora.ai.
+ * The sender must be on a domain verified in Resend; until then Resend's test sender works,
+ * but it delivers only to the address the Resend account was registered with.
+ */
+export function emailChannel(): { apiKey: string; to: string[]; from: string } | null {
+  const apiKey = clean(process.env.RESEND_API_KEY);
+  if (!apiKey) return null;
+
+  const to = clean(process.env.DEMO_EMAIL_TO || "info@spiora.ai")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+  const from = clean(process.env.DEMO_EMAIL_FROM) || "SPIORA <onboarding@resend.dev>";
+  if (!to.length) return null;
+
+  return { apiKey, to, from };
+}
