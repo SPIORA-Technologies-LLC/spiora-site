@@ -102,7 +102,7 @@ export function IntroSplash() {
       <video
         ref={videoRef}
         className="intro-video"
-        src="/intro/spiora-intro.mp4?v=20261124"
+        src="/intro/spiora-intro.mp4?v=20261211"
         poster="/intro/spiora-intro-poster.jpg?v=20261124"
         muted
         playsInline

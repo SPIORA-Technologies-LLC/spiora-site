@@ -17,6 +17,8 @@ export function DemoForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
+  // When the request cannot be delivered, offer the same details as a ready email.
+  const [mailHref, setMailHref] = useState("");
   const keyRef = useRef("");
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -92,6 +94,17 @@ export function DemoForm() {
     if (!keyRef.current) keyRef.current = crypto.randomUUID();
     setStatus("sending");
     setMessage(copy.demo.sending);
+    setMailHref("");
+    const mail = () => {
+      const body = [
+        `${copy.demo.name}: ${result.value.name}`,
+        `${copy.demo.company}: ${result.value.company}`,
+        `${copy.demo.email}: ${result.value.email}`,
+      ].join("\n");
+      setMailHref(
+        `mailto:${copy.contacts.email}?subject=${encodeURIComponent(copy.demo.mailSubject)}&body=${encodeURIComponent(body)}`,
+      );
+    };
 
     try {
       const response = await fetch("/api/demo", {
@@ -120,9 +133,11 @@ export function DemoForm() {
       if (data?.fields) setErrors(data.fields);
       setStatus("error");
       setMessage(data?.message || copy.demo.failed);
+      if (response.status === 503 || response.status === 502) mail();
     } catch {
       setStatus("error");
       setMessage(copy.demo.failed);
+      mail();
     }
   }
 
@@ -184,6 +199,14 @@ export function DemoForm() {
       {message ? (
         <p className={`form-status is-${status}`} role="status" aria-live="polite">
           {message}
+          {mailHref ? (
+            <>
+              {" "}
+              <a className="form-mail" href={mailHref}>
+                {copy.demo.mailFallback}
+              </a>
+            </>
+          ) : null}
         </p>
       ) : null}
     </form>

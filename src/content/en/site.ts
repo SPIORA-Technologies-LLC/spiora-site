@@ -266,8 +266,10 @@ export const copy = {
     success: "Thank you. Your request has been received.",
     privacy: "Privacy policy",
     checkFields: "Check the highlighted fields.",
-    unavailable: "Demo requests are temporarily unavailable.",
-    failed: "We couldn’t send your request. Please try again or email us.",
+    unavailable: "The form is not accepting requests right now.",
+    failed: "We couldn’t send your request.",
+    mailFallback: "Send it by email instead — your details are filled in.",
+    mailSubject: "SPIORA demo request",
     rateLimit: "Too many requests. Please try again later.",
     inProgress: "This request is already being sent.",
     errors: {

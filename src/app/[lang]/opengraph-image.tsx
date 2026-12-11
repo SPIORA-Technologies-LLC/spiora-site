@@ -6,7 +6,8 @@ const headline: Record<Locale, string> = {
   ru: "Единая система для работы с клиентами",
 };
 
-export const alt = "SPIORA — One system for client work";
+// One alt for both languages: the file convention allows only a static value.
+export const alt = "SPIORA";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

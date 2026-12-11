@@ -4067,3 +4067,13 @@ html.intro-done .intro {
 @keyframes orbit-border-shimmer {
   to { --orbit-border-angle: 720deg; }
 }
+
+.form-mail {
+  color: var(--brand-300);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.form-mail:hover {
+  color: var(--brand-500);
+}

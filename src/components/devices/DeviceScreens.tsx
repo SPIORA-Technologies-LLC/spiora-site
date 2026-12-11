@@ -109,6 +109,7 @@ export function PhoneFrame({
       className={className ? `dv dv-phone ${className}` : "dv dv-phone"}
       aria-hidden="true"
       data-audit-skip="size align inner fields image"
+      data-nosnippet=""
     >
       <div className="dv-bezel">
         <div className="dv-glass">
@@ -122,7 +123,8 @@ export function PhoneFrame({
 
 export function TabletFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="dv dv-tablet" aria-hidden="true" data-audit-skip="size align inner fields image">
+    <div className="dv dv-tablet" aria-hidden="true" data-audit-skip="size align inner fields image"
+      data-nosnippet="">
       <div className="dv-bezel">
         <div className="dv-glass">{children}</div>
       </div>
@@ -138,7 +140,8 @@ export function DesktopFrame({
   children: ReactNode;
 }) {
   return (
-    <div className="dv dv-desktop" aria-hidden="true" data-audit-skip="size align inner fields image">
+    <div className="dv dv-desktop" aria-hidden="true" data-audit-skip="size align inner fields image"
+      data-nosnippet="">
       <div className="dv-window">
         <div className="dv-titlebar">
           <span className="dv-appicon">S</span>

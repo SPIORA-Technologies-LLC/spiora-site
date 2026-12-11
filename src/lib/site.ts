@@ -3,7 +3,10 @@ function clean(value: string | undefined): string {
 }
 
 export function publicSite() {
-  const siteUrl = clean(process.env.NEXT_PUBLIC_SITE_URL).replace(/\/$/, "");
+  // An explicit address wins; on Vercel the production domain is known without any setup,
+  // and it follows the project's custom domain once one is attached.
+  const vercelDomain = clean(process.env.VERCEL_PROJECT_PRODUCTION_URL);
+  const siteUrl = (clean(process.env.NEXT_PUBLIC_SITE_URL) || (vercelDomain ? `https://${vercelDomain}` : "")).replace(/\/$/, "");
   const loginUrl = clean(process.env.NEXT_PUBLIC_PLATFORM_LOGIN_URL);
   const salesEmail = clean(process.env.NEXT_PUBLIC_SALES_EMAIL);
 
