@@ -1,15 +1,12 @@
 import Image from "next/image";
 import {
   faBarsProgress,
-  faCalendarDays,
   faCamera,
   faDesktop,
   faListCheck,
   faMobileScreen,
   faMobileScreenButton,
-  faChartColumn,
   faEnvelope,
-  faFileLines,
   faLocationDot,
   faPhone,
   faShieldHalved,
@@ -32,7 +29,8 @@ import { notFound } from "next/navigation";
 import { getDictionary } from "@/content";
 import { anchorHref, isLocale } from "@/i18n/config";
 
-const lossIcons = [faCalendarDays, faChartColumn, faShieldHalved];
+// The longest loss bar: every other one is drawn in proportion to it.
+const lossScale = 500000;
 const appIcons = { camera: faCamera, stage: faBarsProgress, tasks: faListCheck };
 const installIcons = { iphone: faMobileScreenButton, android: faMobileScreen, desktop: faDesktop };
 
@@ -72,42 +70,35 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         <Container>
           <h2 id="loss-title">{story.loss.title}</h2>
           <div className="loss-board">
-            <article className="loss-cause">
-              <p className="loss-kicker">
-                <FontAwesomeIcon icon={faFileLines} />
-                {story.loss.causeLabel}
-              </p>
+            <div className="loss-cause">
               <p className="loss-cause-lead">{story.loss.causeLead}</p>
               <p>{story.loss.causeBody}</p>
               <p className="loss-stat">
                 <strong>{story.loss.stat}</strong>
                 <span>{story.loss.statLabel}</span>
               </p>
-              <p className="loss-note">{story.loss.causeNote}</p>
-            </article>
-            <div className="loss-flow">
-              <ol className="loss-steps">
-                {story.loss.steps.map((step, index) => (
-                  <li key={step.label}>
-                    <span className="loss-step-icon" aria-hidden="true">
-                      <FontAwesomeIcon icon={lossIcons[index]} />
-                    </span>
-                    <p className="loss-step-label">{step.label}</p>
-                    <p className="loss-step-formula">{step.formula}</p>
-                    <p className="loss-step-value">
-                      {step.valueLead ? <span>{step.valueLead}</span> : null}
-                      {step.value}
-                    </p>
-                    <p className="loss-step-caption">{step.caption}</p>
-                  </li>
-                ))}
-              </ol>
             </div>
+            <ol className="loss-steps">
+              {story.loss.steps.map((step) => (
+                <li key={step.label}>
+                  <h3>{step.label}</h3>
+                  <p className="loss-step-value">{step.value}</p>
+                  <p className="loss-step-formula">{step.formula}</p>
+                  <span className="loss-bar" aria-hidden="true">
+                    <span style={{ width: `${(step.to / lossScale) * 100}%` }}>
+                      <span style={{ width: `${(step.from / step.to) * 100}%` }} />
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ol>
           </div>
           <div className="loss-stop">
             <FontAwesomeIcon icon={faShieldHalved} />
-            <strong>{story.loss.stopTitle}</strong>
-            <p>{story.loss.stopBody}</p>
+            <p>
+              <strong>{story.loss.stopTitle}</strong>
+              <span>{story.loss.stopBody}</span>
+            </p>
           </div>
         </Container>
       </Section>
